@@ -1,0 +1,36 @@
+---
+- tags: [role-vscode-config]
+  when: vscode_user != ""
+  block:
+
+  # mkdir for vscode_settings
+  - name: Make sure directory exists /home/{{ vscode_user }}/.config/Code/User
+    become: true
+    ansible.builtin.file:
+      path: "/home/{{ vscode_user }}/.config/Code/User"
+      state: directory
+      mode: u=rwx,g=,o=
+      owner: "{{ vscode_user }}"
+      group: "{{ vscode_user }}"
+
+  # vscode_settings
+  - when: vscode_settings != ""
+    name: Copy settings to /home/{{ vscode_user }}/.config/Code/User/settings.json
+    become: true
+    ansible.builtin.copy:
+      src: "{{ vscode_settings }}"
+      dest: "/home/{{ vscode_user }}/.config/Code/User/settings.json"
+      owner: "{{ vscode_user }}"
+      group: "{{ vscode_user }}"
+      mode: u=rw,g=,o=
+
+  # vscode_settings
+  - when: vscode_keybindings != ""
+    name: Copy keybindings to /home/{{ vscode_user }}/.config/Code/User/keybindings.json
+    become: true
+    ansible.builtin.copy:
+      src: "{{ vscode_keybindings }}"
+      dest: "/home/{{ vscode_user }}/.config/Code/User/keybindings.json"
+      owner: "{{ vscode_user }}"
+      group: "{{ vscode_user }}"
+      mode: u=rw,g=,o=
