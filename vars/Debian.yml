@@ -1,0 +1,6 @@
+---
+__vscode_package_name: code
+__vscode_repo_key_src: microsoft-vscode.gpg
+__vscode_repo_key_dst: /usr/share/keyrings/microsoft-vscode.gpg # /etc/apt/keyrings/microsoft-vscode.gpg
+__vscode_repo_dir: /etc/apt/sources.list.d
+__vscode_repo_template: debian/microsoft-vscode.sources.j2

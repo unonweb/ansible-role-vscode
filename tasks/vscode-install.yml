@@ -6,49 +6,66 @@
   - name: Assertions for vscode-install
     ansible.builtin.assert:
       that:
-      - vscode_apt_repo_key_dst != ""
-      - vscode_apt_repo_template != ""
+      - __vscode_repo_key_dst != ""
+      - __vscode_repo_template != ""
       quiet: true
 
-  # mkdir
-  - name: Make sure directory for key exists {{ vscode_apt_repo_key_dst | dirname }}
-    become: true
-    ansible.builtin.file:
-      path: "{{ vscode_apt_repo_key_dst | dirname }}"
-      mode: u=rwx,g=rx,o=rx
-      state: directory
-      
-  # repo key
-  - name: Copy repo key to {{ vscode_apt_repo_key_dst }}
-    become: true
-    ansible.builtin.copy:
-      src: microsoft-vscode.gpg
-      dest: "{{ vscode_apt_repo_key_dst }}"
-      owner: root
-      group: root
-      mode: u=rw,g=r,o=r
+  # copy repo key only on Debian
+  - when: ansible_facts['os_family'] == 'Debian'
+    block:
+
+    # mkdir
+    - name: Mkdir {{ __vscode_repo_key_dst | dirname }}
+      become: true
+      ansible.builtin.file:
+        path: "{{ __vscode_repo_key_dst | dirname }}"
+        mode: u=rwx,g=rx,o=rx
+        state: directory
+        owner: root
+        group: root
+
+    # repo key
+    - name: Copy repo key to {{ __vscode_repo_key_dst }}
+      become: true
+      ansible.builtin.copy:
+        src: "{{ __vscode_repo_key_src }}"
+        dest: "{{ __vscode_repo_key_dst }}"
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
 
   # template repo file
-  - name: Template repo file to /etc/apt/sources.list.d/{{ vscode_apt_repo_template.replace('.j2', '') }}
+  - name: Template repo file to {{ __vscode_repo_dir }}/{{ __vscode_repo_template.replace('.j2', '') }}
     become: true
     ansible.builtin.template:
-      src: "{{ vscode_apt_repo_template }}"
-      dest: "/etc/apt/sources.list.d/{{ vscode_apt_repo_template.replace('.j2', '') }}"
+      src: "{{ __vscode_repo_template }}"
+      dest: "{{ __vscode_repo_dir }}/{{ __vscode_repo_template.replace('.j2', '') }}"
       owner: root
       group: root
       mode: u=rw,g=r,o=r
     register: __vscode_repo
-  
-  # apt-update
-  - when: __vscode_repo.changed
-    name: Update apt cache
+
+  # apt cache
+  - name: Update apt cache
+    when:
+    - __vscode_repo.changed
+    - ansible_facts['os_family'] == 'Debian'
     become: true
     ansible.builtin.apt:
+      update_cache: true
+
+  # dnf cache
+  - name: Refresh DNF cache for VS Code repo
+    when:
+    - __vscode_repo.changed
+    - ansible_facts['os_family'] == 'RedHat'
+    become: true
+    ansible.builtin.dnf:
       update_cache: true
 
   # install
   - name: Install vscode
     become: true
-    ansible.builtin.apt:
+    ansible.builtin.package:
       state: present
-      name: code
+      name: "{{ __vscode_package_name }}"

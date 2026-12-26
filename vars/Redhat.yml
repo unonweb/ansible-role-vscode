@@ -1,0 +1,5 @@
+---
+__vscode_package_name: code
+__vscode_repo_key_src: https://packages.microsoft.com/keys/microsoft.asc
+__vscode_repo_dir: /etc/yum.repos.d
+__vscode_repo_template: redhat/vscode.repo.j2

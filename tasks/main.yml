@@ -2,6 +2,7 @@
 - name: vscode role
   tags: [role-vscode]
   block:
-  
+
+  - ansible.builtin.import_tasks: vscode-load-os-vars.yml
   - ansible.builtin.import_tasks: vscode-install.yml
   - ansible.builtin.import_tasks: vscode-config.yml

@@ -14,8 +14,8 @@
       group: "{{ vscode_user }}"
 
   # vscode_settings
-  - when: vscode_settings != ""
-    name: Copy settings to /home/{{ vscode_user }}/.config/Code/User/settings.json
+  - name: Copy settings to /home/{{ vscode_user }}/.config/Code/User/settings.json
+    when: vscode_settings != ""
     become: true
     ansible.builtin.copy:
       src: "{{ vscode_settings }}"
@@ -25,8 +25,8 @@
       mode: u=rw,g=,o=
 
   # vscode_settings
-  - when: vscode_keybindings != ""
-    name: Copy keybindings to /home/{{ vscode_user }}/.config/Code/User/keybindings.json
+  - name: Copy keybindings to /home/{{ vscode_user }}/.config/Code/User/keybindings.json
+    when: vscode_keybindings != ""
     become: true
     ansible.builtin.copy:
       src: "{{ vscode_keybindings }}"
